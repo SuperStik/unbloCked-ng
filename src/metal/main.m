@@ -126,19 +126,11 @@ static void *MTL_render(void *l) {
 	shdr_generate(&shdr, device);
 
 	warnx("Loading textures...");
-	struct texture tex;
 	tex_load(&tex, cmdq);
 	warnx("Done!");
 
-	const gvec(_Float16,2) bgverts[] = {
-		{1.0f16, -1.0f16},
-		{-1.0f16, -1.0f16},
-		{1.0f16, 1.0f16},
-		{-1.0f16, 1.0f16}
-	};
-
 	struct gui_drawscreen drawscreen;
-	gui_drawscreen_init(&drawscreen, device, &tex, &shdr);
+	gui_drawscreen_init(&drawscreen, device, &shdr);
 
 	MTLDepthStencilDescriptor *depthdesc = [MTLDepthStencilDescriptor new];
 
@@ -186,20 +178,9 @@ static void *MTL_render(void *l) {
 			[enc setDepthStencilState:d_opaque];
 
 			gui_screen_lock(&screen);
-			gui_drawscreen_switch(&drawscreen, device, &tex, &shdr);
+			gui_drawscreen_switch(&drawscreen, device, &shdr);
 
 			gui_drawscreen_draw_opaque(&drawscreen, enc);
-
-			[enc setRenderPipelineState:shdr.background];
-
-			[enc setVertexBytes:bgverts length:sizeof(bgverts)
-				    atIndex:16];
-
-			[enc setFragmentTexture:tex.gui.background atIndex:0];
-
-			[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip
-				vertexStart:0
-				vertexCount:4];
 
 			/* blended */
 			[enc setDepthStencilState:d_blended];

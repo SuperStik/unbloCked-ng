@@ -11,6 +11,7 @@
 #include <metal/shaders.h>
 
 struct gui_drawscreen {
+	id shdr_background;
 	enum gui_screen_type type;
 	union {
 		struct gui_drawhostworld hostworld;
@@ -20,12 +21,11 @@ struct gui_drawscreen {
 };
 
 struct gui_drawscreen *gui_drawscreen_init(struct gui_drawscreen *, id device,
-		struct texture *, struct shaders *);
+		struct shaders *);
 
 void gui_drawscreen_release(struct gui_drawscreen *);
 
-void gui_drawscreen_switch(struct gui_drawscreen *, id device, struct texture *,
-		struct shaders *);
+void gui_drawscreen_switch(struct gui_drawscreen *, id device, struct shaders *);
 
 void gui_drawscreen_draw_opaque(struct gui_drawscreen *, id render_encoder);
 void gui_drawscreen_draw_blended(struct gui_drawscreen *, id render_encoder);

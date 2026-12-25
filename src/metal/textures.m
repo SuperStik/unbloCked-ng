@@ -10,6 +10,8 @@
 #include <image/png.h>
 #include "textures.h"
 
+struct texture tex;
+
 static size_t expandalpha(unsigned char **data, size_t width, size_t height,
 		size_t bytesperrow, int bit_depth);
 

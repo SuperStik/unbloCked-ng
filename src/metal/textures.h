@@ -97,6 +97,8 @@ struct texture {
 	} terrain;
 };
 
+extern struct texture tex;
+
 struct texture *tex_load(struct texture *, id commandqueue);
 void tex_unload(struct texture *);
 
