@@ -8,7 +8,6 @@ struct gui_screen screen;
 
 struct gui_screen *gui_screen_init(struct gui_screen *screen, float w, float h,
 		enum gui_screen_type type) {
-	screen->type = type;
 	screen->width = w;
 	screen->height = h;
 
@@ -29,7 +28,6 @@ void gui_screen_switch(struct gui_screen *screen, enum gui_screen_type type) {
 	gui_screen_lock(screen);
 
 	subscreen_destroy(screen);
-	screen->type = type;
 	subscreen_init(screen, type);
 
 	gui_screen_unlock(screen);
@@ -85,6 +83,7 @@ int gui_screen_unlock(struct gui_screen *screen) {
 
 static void subscreen_init(struct gui_screen *screen, enum gui_screen_type
 		type) {
+	screen->type = type;
 	switch(type) {
 		case GUI_SCREEN_MAINMENU:
 			gui_mainmenu_init(&screen->screens.mainmenu);
@@ -93,6 +92,9 @@ static void subscreen_init(struct gui_screen *screen, enum gui_screen_type
 			gui_hostworld_init(&screen->screens.hostworld);
 			break;
 		case GUI_SCREEN_LOADING:
+			cursor_set(SDL_SYSTEM_CURSOR_DEFAULT);
+			break;
+		case GUI_SCREEN_PLAY:
 			cursor_set(SDL_SYSTEM_CURSOR_DEFAULT);
 			break;
 		default:
