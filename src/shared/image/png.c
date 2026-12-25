@@ -7,6 +7,9 @@
 
 #include "png.h"
 
+static void img_err_callback(png_struct *, const char *msg);
+static void img_warn_callback(png_struct *, const char *msg);
+
 unsigned char *img_readpng(FILE *file, uint32_t *width, uint32_t *height, int *
 		channels, int *bit_depth, size_t *rowbytes) {
 	unsigned char sig[8];
@@ -18,9 +21,15 @@ unsigned char *img_readpng(FILE *file, uint32_t *width, uint32_t *height, int *
 	}
 
 	png_structp png_reader = png_create_read_struct(PNG_LIBPNG_VER_STRING,
-			NULL, NULL, NULL);
+			NULL, img_err_callback, img_warn_callback);
 	if (png_reader == NULL) {
 		warnx("libpng: Can't create reader");
+		return NULL;
+	}
+
+	/* info pointer isn't ready, we only destroy the read structure */
+	if (setjmp(png_jmpbuf(png_reader))) {
+		png_destroy_read_struct(&png_reader, NULL, NULL);
 		return NULL;
 	}
 
@@ -32,7 +41,6 @@ unsigned char *img_readpng(FILE *file, uint32_t *width, uint32_t *height, int *
 	}
 
 	if (setjmp(png_jmpbuf(png_reader))) {
-		warnx("libpng: Failed to read png");
 		png_read_end(png_reader, png_info);
 		png_destroy_read_struct(&png_reader, &png_info, NULL);
 		return NULL;
@@ -90,4 +98,13 @@ unsigned char *img_readpng(FILE *file, uint32_t *width, uint32_t *height, int *
 	png_destroy_read_struct(&png_reader, &png_info, NULL);
 
 	return image;
+}
+
+static void img_err_callback(png_struct *png_info, const char *msg) {
+	warnx("libpng: %s", msg);
+	longjmp(png_jmpbuf(png_info), -1);
+}
+
+static void img_warn_callback(png_struct *_, const char *msg) {
+	warnx("libpng: %s", msg);
 }
