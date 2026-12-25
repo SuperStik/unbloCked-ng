@@ -4,7 +4,7 @@
 #define MA_NO_ENCODING
 #define MA_NO_WAV
 #define MA_NO_FLAC
-#include <miniaudio.h>
+#include <extras/miniaudio_split/miniaudio.h>
 
 extern ma_engine engine;
 

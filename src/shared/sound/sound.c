@@ -8,15 +8,17 @@
 
 #include "sound.h"
 
-/* hack to get miniaudio to stop using select(), do not move */
+/* hack to get miniaudio to actually use modern POSIX features
+ * this MUST be defined before including the miniaudio source */
 #ifdef _POSIX_VERSION
 # define _POSIX_C_SOURCE _POSIX_VERSION
 #endif
 
+/* maybe undefine these for modding API? */
 #define MA_NO_ENCODING
 #define MA_NO_WAV
 #define MA_NO_FLAC
-#include <miniaudio.c>
+#include <extras/miniaudio_split/miniaudio.c>
 
 ma_engine engine;
 
